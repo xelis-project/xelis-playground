@@ -398,6 +398,15 @@ export class RPCInspector {
         return this.ws as WebSocket;
     }
 
+    parseCleanJson(rawString: string) {
+        const cleaned = rawString
+            .replace(/^\uFEFF/, '') // Remove leading BOM
+            .replace(/[\u200B-\u200D\uFEFF]/g, '') // Remove zero-width characters
+            .replace(/\u00A0/g, ' '); // Replace non-breaking spaces with standard spaces
+
+        return JSON.parse(cleaned);
+    }
+
     send_rpc_query() {
         if ((this.endpoint === DaemonEndpoint && this.ws === null) || (this.endpoint === WalletEndpoint && this.xelisWallet === null)) {
             this.rpcLog(`<error><b>Error</b>: Client not connected to a source. Please connect first.</error>`);
@@ -411,8 +420,7 @@ export class RPCInspector {
         this.rpc_query = this.rpc_query_input.textContent || "";
 
         try {
-            let parsed_query = JSON.parse(this.rpc_query);
-            parsed_query = JSON.stringify(parsed_query);
+            let parsed_query = JSON.stringify(this.parseCleanJson(this.rpc_query));
 
             this.rpcLog(`<request><rpc_notify>Sending: </rpc_notify><data>${parsed_query}</data></request>`, RequestMessage);
 
